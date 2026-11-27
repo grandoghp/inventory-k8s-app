@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'create' %}Nuevo Producto{% else %}Editar Producto{% endif %} — Inventario K8s{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <h1>{% if mode == 'create' %}Registrar Nuevo Producto{% else %}Editar Producto #{{ product.id }}{% endif %}</h1>
+    <a class="btn btn-secondary" href="/">Cancelar</a>
+  </div>
+
+  {% if error_message %}
+    <div class="alert alert-error">{{ error_message }}</div>
+  {% endif %}
+
+  <form action="{{ action_url }}" method="post">
+    <div class="form-group">
+      <label for="name">Nombre *</label>
+      <input id="name" name="name" type="text" maxlength="120" required value="{{ product.name }}" placeholder="Ej. Teclado Mecánico RGB">
+    </div>
+
+    <div class="form-group">
+      <label for="description">Descripción</label>
+      <textarea id="description" name="description" rows="3" maxlength="500" placeholder="Detalles opcionales del producto">{{ product.description }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="price">Precio (USD) *</label>
+      <input id="price" name="price" type="number" step="0.01" min="0" required value="{{ product.price }}">
+    </div>
+
+    <div class="form-group">
+      <label for="stock">Stock *</label>
+      <input id="stock" name="stock" type="number" step="1" min="0" required value="{{ product.stock }}">
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      {% if mode == 'create' %}Guardar Producto{% else %}Actualizar Producto{% endif %}
+    </button>
+  </form>
+</div>
+{% endblock %}

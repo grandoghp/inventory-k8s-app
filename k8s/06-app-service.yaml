@@ -1,0 +1,18 @@
+# Service tipo LoadBalancer para exponer la app web.
+# En Minikube requiere mantener abierto `minikube tunnel` en una terminal.
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-app-service
+  namespace: inventory-app
+  labels:
+    app: inventory-app
+spec:
+  type: LoadBalancer
+  selector:
+    app: inventory-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+      protocol: TCP

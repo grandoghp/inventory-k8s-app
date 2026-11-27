@@ -1,0 +1,21 @@
+# Entornos virtuales y dependencias Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tests y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Variables de entorno locales
+.env
+.env.*
+
+# Editores y SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,47 @@
+# ==============================================================================
+# HPA basado en MEMORIA (métrica distinta a CPU) usando autoscaling/v2.
+#
+# ¿Por qué la memoria requiere `requests` definidos en el Deployment?
+# Porque `averageUtilization: 75` calcula:
+#   (consumo_actual_de_memoria_del_pod / resources.requests.memory) * 100
+# Sin `resources.requests.memory`, Kubernetes no tiene denominador y el HPA
+# queda en estado `<unknown>` sin poder escalar.
+#
+# Extra opcional (métrica personalizada con Prometheus Adapter o KEDA):
+# Con Prometheus Adapter se usaría `type: Pods` o `type: Object` consultando
+# `http_requests_per_second`; con KEDA se definiría un `ScaledObject` apuntando
+# al trigger `prometheus` o `postgresql` para escalar incluso a 0 réplicas.
+# ==============================================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: inventory-app-hpa
+  namespace: inventory-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: inventory-app
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 75
+  # Ventanas cortas para que el escalado y el retorno se aprecien rápido en el video
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 10
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 45
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 30

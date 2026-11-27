@@ -1,0 +1,11 @@
+# PodDisruptionBudget: asegura al menos 1 réplica disponible ante drenados voluntarios
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: inventory-app-pdb
+  namespace: inventory-app
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: inventory-app

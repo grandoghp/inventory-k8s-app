@@ -1,0 +1,89 @@
+# Deployment de la aplicación web + API REST (FastAPI + Jinja2)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-app
+  namespace: inventory-app
+  labels:
+    app: inventory-app
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: inventory-app
+  template:
+    metadata:
+      labels:
+        app: inventory-app
+    spec:
+      # Contexto de seguridad a nivel de Pod (ejecución sin privilegios de root)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      # initContainer: espera a PostgreSQL y crea el esquema de forma idempotente
+      initContainers:
+        - name: db-init
+          image: inventory-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "app.infrastructure.persistence.init_db"]
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+            - secretRef:
+                name: inventory-secret
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "48Mi"
+            limits:
+              cpu: "100m"
+              memory: "96Mi"
+      containers:
+        - name: inventory-app
+          image: inventory-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+            - secretRef:
+                name: inventory-secret
+          securityContext:
+            allowPrivilegeEscalation: false
+          # Requests obligatorios para que el HPA por memoria pueda calcular el % de uso.
+          # Dimensionados para soportar hasta 5 réplicas + BD en VM de 4 vCPU / 8 GB RAM.
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "96Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

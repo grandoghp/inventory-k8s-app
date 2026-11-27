@@ -1,0 +1,18 @@
+# Configuración no sensible (12-factor) para la app y la base de datos
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inventory-config
+  namespace: inventory-app
+data:
+  APP_ENV: "production"
+  APP_TITLE: "Inventario Kubernetes"
+  LOG_LEVEL: "INFO"
+  # Activado en true para poder demostrar el HPA por memoria en el video.
+  # En un entorno productivo real se establecería en "false".
+  ENABLE_STRESS: "true"
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "inventory_db"
+  DB_POOL_MIN: "1"
+  DB_POOL_MAX: "5"

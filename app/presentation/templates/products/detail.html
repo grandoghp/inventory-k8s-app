@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — Inventario K8s{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <h1>Detalle de Producto #{{ product.id }}</h1>
+    <div class="actions">
+      <a class="btn btn-secondary" href="/">Volver</a>
+      <a class="btn btn-primary" href="/products/{{ product.id }}/edit">Editar</a>
+    </div>
+  </div>
+
+  <table>
+    <tbody>
+      <tr><th style="width: 180px;">ID</th><td>#{{ product.id }}</td></tr>
+      <tr><th>Nombre</th><td>{{ product.name }}</td></tr>
+      <tr><th>Descripción</th><td>{{ product.description or "Sin descripción" }}</td></tr>
+      <tr><th>Precio</th><td>${{ "%.2f"|format(product.price) }}</td></tr>
+      <tr><th>Stock</th><td>{{ product.stock }} unidades</td></tr>
+      <tr><th>Creado</th><td>{{ product.created_at }}</td></tr>
+      <tr><th>Actualizado</th><td>{{ product.updated_at }}</td></tr>
+    </tbody>
+  </table>
+
+  <form action="/products/{{ product.id }}/delete" method="post" style="margin-top: 1.25rem;" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+    <button type="submit" class="btn btn-danger">Eliminar Producto</button>
+  </form>
+</div>
+{% endblock %}

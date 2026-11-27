@@ -1,0 +1,7 @@
+# Namespace dedicado para aislar todos los recursos del proyecto
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inventory-app
+  labels:
+    app.kubernetes.io/part-of: inventory-k8s

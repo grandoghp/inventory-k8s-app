@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Productos — Inventario K8s{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <h1>Productos en Inventario</h1>
+    <a class="btn btn-primary" href="/products/new">+ Nuevo Producto</a>
+  </div>
+
+  {% if flash_message %}
+    <div class="alert alert-success">{{ flash_message }}</div>
+  {% endif %}
+  {% if error_message %}
+    <div class="alert alert-error">{{ error_message }}</div>
+  {% endif %}
+
+  {% if products %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in products %}
+      <tr>
+        <td>#{{ item.id }}</td>
+        <td>
+          <a href="/products/{{ item.id }}" style="color: var(--primary); font-weight: 600; text-decoration: none;">
+            {{ item.name }}
+          </a>
+        </td>
+        <td>${{ "%.2f"|format(item.price) }}</td>
+        <td>{{ item.stock }} uds</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="/products/{{ item.id }}">Ver</a>
+            <a class="btn btn-secondary btn-sm" href="/products/{{ item.id }}/edit">Editar</a>
+            <form action="/products/{{ item.id }}/delete" method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar el producto {{ item.name }}?');">
+              <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="color: var(--muted);">No hay productos registrados todavía. Crea el primero usando el botón <strong>+ Nuevo Producto</strong>.</p>
+  {% endif %}
+</div>
+{% endblock %}
